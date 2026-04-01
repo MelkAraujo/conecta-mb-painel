@@ -1,0 +1,38 @@
+<div class="card">
+    <h5>Gestão de Unidades e Moradores</h5>
+    <p>Aqui você acompanha o status de todos os apartamentos do Edifício Montebelo.</p>
+
+    <p-table [value]="unidades" [tableStyle]="{ 'min-width': '50rem' }" styleClass="p-datatable-striped">
+        
+        <ng-template pTemplate="header">
+            <tr>
+                <th>Número</th>
+                <th>Bloco</th>
+                <th>Morador Principal</th>
+                <th>Status</th>
+                <th>Ações</th>
+            </tr>
+        </ng-template>
+
+        <ng-template pTemplate="body" let-unidade>
+            <tr>
+                <td><strong>{{ unidade.numero }}</strong></td>
+                <td>{{ unidade.bloco }}</td>
+                <td>{{ unidade.morador }}</td>
+               <td>
+                    <span class="p-tag p-component" 
+                          [ngClass]="{'p-tag-success': unidade.status === 'Aprovado', 
+                                      'p-tag-warning': unidade.status === 'Pendente', 
+                                      'p-tag-danger': unidade.status === 'Rejeitado',
+                                      'p-tag-secondary': unidade.status === 'Vago'}">
+                        <span class="p-tag-value">{{ unidade.status }}</span>
+                    </span>
+                </td>
+                <td>
+                    <p-button icon="pi pi-search" class="mr-2" severity="info" [rounded]="true" [text]="true"></p-button>
+                </td>
+            </tr>
+        </ng-template>
+
+    </p-table>
+</div>
