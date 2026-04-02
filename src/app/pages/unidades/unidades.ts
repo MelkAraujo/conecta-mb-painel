@@ -1,21 +1,33 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core'; // Importado ChangeDetectorRef
+import { Component, OnInit, ChangeDetectorRef, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TableModule } from 'primeng/table'; 
-import { ButtonModule } from 'primeng/button'; 
 import { UnidadeService } from '../../services/unidade';
+
+// Imports do PrimeNG
+import { TableModule, Table } from 'primeng/table'; 
+import { ButtonModule } from 'primeng/button'; 
+import { InputTextModule } from 'primeng/inputtext';
+import { TagModule } from 'primeng/tag';
+import { RippleModule } from 'primeng/ripple';
 
 @Component({
   selector: 'app-unidades',
   standalone: true,
-  imports: [CommonModule, TableModule, ButtonModule],
+  imports: [
+    CommonModule, 
+    TableModule, 
+    ButtonModule, 
+    InputTextModule, 
+    TagModule, 
+    RippleModule
+  ],
   templateUrl: './unidades.html',
   styleUrl: './unidades.scss',
 })
 export class UnidadesComponent implements OnInit {
-  
+  @ViewChild('dt') dt: Table | undefined;
   unidades: any[] = [];
+  expandedRows: any = {}; 
 
-  // Adicionamos o cd no construtor
   constructor(
     private unidadeService: UnidadeService,
     private cd: ChangeDetectorRef 
@@ -32,35 +44,35 @@ export class UnidadesComponent implements OnInit {
 
         if (listaReal && Array.isArray(listaReal)) {
           this.unidades = listaReal.map((unidadeBanco: any) => {
+            
+            // 1. Calculamos a quantidade real de moradores
+            const qtd = unidadeBanco.moradores?.length || 0;
+            
+            // 2. Criamos a string de nomes para exibir na tabela e permitir busca
             let nomesMoradores = 'Vago';
-            let statusUnidade = 'Vago';
-
-            if (unidadeBanco.moradores && unidadeBanco.moradores.length > 0) {
-                //nomeMorador = unidadeBanco.moradores[0].nome || 'Sem Nome';
-
+            if (qtd > 0) {
                 nomesMoradores = unidadeBanco.moradores
-                .map((m: any) => m.nome)
-                .join(', ');
-                statusUnidade = unidadeBanco.moradores[0].status || 'Pendente';
+                    .map((m: any) => m.nome)
+                    .join(', ');
             }
 
             return {
                 numero: unidadeBanco.numero || 'S/N',
-                bloco: unidadeBanco.bloco || '-', 
-                morador: nomesMoradores,
-                status: statusUnidade
+                // Removido o campo 'bloco' pois não usaremos mais
+                morador: nomesMoradores, 
+                quantidade: qtd, // Novo campo para o p-tag e ordenação
+                moradoresRaw: unidadeBanco.moradores || [] // Dados para a expansão interna
             };
           });
 
-          // A MÁGICA: Avisa o Angular para verificar as mudanças agora!
           this.cd.detectChanges();
-          
-          console.log('Sucesso! Tabela preenchida com:', this.unidades.length, 'itens.');
         }
       },
-      error: (erro) => {
-        console.error('Erro na requisição HTTP:', erro);
-      }
+      error: (erro) => console.error('Erro na requisição:', erro)
     });
+  }
+
+  onGlobalFilter(table: Table, event: Event) {
+      table.filterGlobal((event.target as HTMLInputElement).value, 'contains');
   }
 }

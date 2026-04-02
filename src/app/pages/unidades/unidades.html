@@ -1,38 +1,96 @@
 <div class="card">
-    <h5>Gestão de Unidades e Moradores</h5>
-    <p>Aqui você acompanha o status de todos os apartamentos do Edifício Montebelo.</p>
-
-    <p-table [value]="unidades" [tableStyle]="{ 'min-width': '50rem' }" styleClass="p-datatable-striped">
+    <div class="font-semibold text-xl mb-4">Gestão de Unidades e Moradores</div>
+    
+    <p-table 
+        #dt 
+        [value]="unidades" 
+        dataKey="numero" 
+        [expandedRowKeys]="expandedRows"
+        [rows]="20" 
+        [paginator]="true" 
+        [globalFilterFields]="['numero', 'morador']"
+        [tableStyle]="{ 'min-width': '60rem' }">
         
-        <ng-template pTemplate="header">
+        <ng-template #caption>
+            <div class="flex flex-column md:flex-row md:justify-content-between md:align-items-center gap-3">
+                <span class="p-input-icon-left w-full md:w-20rem">
+                    <i class="pi pi-search"></i>
+                    <input 
+                        pInputText 
+                        type="text" 
+                        (input)="onGlobalFilter(dt, $event)" 
+                        placeholder="Pesquisar unidade ou morador..." 
+                        class="w-full" />
+                </span>
+            </div>
+        </ng-template>
+
+        <ng-template #header>
             <tr>
-                <th>Número</th>
-                <th>Bloco</th>
-                <th>Morador Principal</th>
-                <th>Status</th>
-                <th>Ações</th>
+                <th style="width: 5rem"></th>
+                <th pSortableColumn="numero" style="width: 30%">Unidade <p-sortIcon field="numero" /></th>
+                <th pSortableColumn="quantidade" style="width: 45%">Ocupação <p-sortIcon field="quantidade" /></th>
+                <th style="width: 20%">Ações</th>
             </tr>
         </ng-template>
 
-        <ng-template pTemplate="body" let-unidade>
+        <ng-template #body let-unidade let-expanded="expanded">
             <tr>
-                <td><strong>{{ unidade.numero }}</strong></td>
-                <td>{{ unidade.bloco }}</td>
-                <td>{{ unidade.morador }}</td>
-               <td>
-                    <span class="p-tag p-component" 
-                          [ngClass]="{'p-tag-success': unidade.status === 'Aprovado', 
-                                      'p-tag-warning': unidade.status === 'Pendente', 
-                                      'p-tag-danger': unidade.status === 'Rejeitado',
-                                      'p-tag-secondary': unidade.status === 'Vago'}">
-                        <span class="p-tag-value">{{ unidade.status }}</span>
-                    </span>
+                <td>
+                    <p-button 
+                        type="button" 
+                        pRipple 
+                        [pRowToggler]="unidade" 
+                        [text]="true" 
+                        [rounded]="true" 
+                        [plain]="true" 
+                        [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'" />
+                </td>
+                <td><span class="text-xl font-bold">{{ unidade.numero }}</span></td>
+                <td>
+                    <p-tag 
+                        [value]="unidade.quantidade === 0 ? 'Vago' : unidade.quantidade + ' Morador(es)'" 
+                        [severity]="unidade.quantidade === 0 ? 'secondary' : 'info'" />
                 </td>
                 <td>
-                    <p-button icon="pi pi-search" class="mr-2" severity="info" [rounded]="true" [text]="true"></p-button>
+                    <p-button icon="pi pi-pencil" [rounded]="true" [text]="true" severity="info" pTooltip="Editar Unidade" />
                 </td>
             </tr>
         </ng-template>
 
+        <ng-template #expandedrow let-unidade>
+            <tr>
+                <td colspan="4">
+                    <div class="p-4 bg-gray-50 border-round">
+                        <h5 class="mb-3 text-primary">Detalhamento: Unidade {{ unidade.numero }}</h5>
+                        <p-table [value]="unidade.moradoresRaw" dataKey="id">
+                            <ng-template #header>
+                                <tr>
+                                    <th pSortableColumn="nome">Nome <p-sortIcon field="nome" /></th>
+                                    <th pSortableColumn="vinculo">Vínculo <p-sortIcon field="vinculo" /></th>
+                                    <th pSortableColumn="status">Status Individual <p-sortIcon field="status" /></th>
+                                </tr>
+                            </ng-template>
+                            <ng-template #body let-morador>
+                                <tr>
+                                    <td>{{ morador.nome }}</td>
+                                    <td>{{ morador.vinculo }}</td>
+                                    <td>
+                                        <p-tag 
+                                            [value]="morador.status" 
+                                            [severity]="morador.status === 'Aprovado' ? 'success' : 'warn'" />
+                                    </td>
+                                </tr>
+                            </ng-template>
+                            <ng-template #emptymessage>
+                                <tr>
+                                    <td colspan="3" class="text-center py-3">Não há moradores registrados nesta unidade.</td>
+                                </tr>
+                            </ng-template>
+                        </p-table>
+                    </div>
+                </td>
+            </tr>
+        </ng-template>
     </p-table>
 </div>

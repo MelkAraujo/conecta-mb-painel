@@ -1,0 +1,11 @@
+:host ::ng-deep {
+    .p-datatable-row-expansion {
+        display: table-row !important;
+        background-color: rgba(0,0,0,0.02);
+    }
+
+    .p-datatable-row-expansion > td {
+        padding: 1rem !important;
+        background: #ffffff !important;
+    }
+}
